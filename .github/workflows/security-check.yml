@@ -1,0 +1,38 @@
+name: Kubernetes Policy Security Checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-security:
+    name: Kyverno Security Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Kyverno CLI
+        uses: kyverno/action-install-cli@v0.2.0
+        with:
+          release: v1.20.0
+
+      - name: Check Kyverno version
+        run: kyverno version
+
+      - name: Validate Kubernetes deployment
+        run: kyverno apply policies/p01-disallow-privileged.yaml --resource kubernetes/deployment.yaml
+
+      - name: Run policy tests
+        run: kyverno test tests/

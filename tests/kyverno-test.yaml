@@ -1,0 +1,22 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: p01-privileged-container-tests
+policies:
+  - ../policies/p01-disallow-privileged.yaml
+resources:
+  - p01-valid.yaml
+  - p01-invalid.yaml
+results:
+  - policy: policyguard-test/p01-disallow-privileged
+    isValidatingPolicy: true
+    kind: Pod
+    resources:
+      - policyguard-test/secure-test
+    result: pass
+  - policy: policyguard-test/p01-disallow-privileged
+    isValidatingPolicy: true
+    kind: Pod
+    resources:
+      - policyguard-test/privileged-test
+    result: fail
