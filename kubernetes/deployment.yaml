@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policyguard-demo
+  labels:
+    app: policyguard-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: policyguard-demo
+  template:
+    metadata:
+      labels:
+        app: policyguard-demo
+    spec:
+      containers:
+        - name: policyguard-demo
+          image: policyguard-demo:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
